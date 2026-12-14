@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_repository": "https://github.com/acapzed/lostark-simulator",
-  "source_revision": "66f86bf051bd008093e26384360a1f6d634482ea",
+  "source_revision": "5d61e250724a0cbf1bc7ccaa3fbce25482dd6a34",
   "adaptations": [
     "crate-relative include paths",
     "GPL-3.0-only package metadata"
@@ -55,6 +55,62 @@
       "path": "fixtures/arcana-sample-request.json",
       "bytes": 127376,
       "sha256": "701fbb0a19fc39174c7e850cbeee0372a12a4939ffdf31ce7562d8ab25c61f0c"
+    },
+    {
+      "source_path": "simulator/fixtures/identity-cycle/berserker-mayhem.json",
+      "source_sha256": "79eb9e13ee2ede59ebe675d996c014122dde32fa7040f2e4243fb5c9c0a0b18b",
+      "path": "fixtures/identity-cycle/berserker-mayhem.json",
+      "bytes": 1431785,
+      "sha256": "79eb9e13ee2ede59ebe675d996c014122dde32fa7040f2e4243fb5c9c0a0b18b"
+    },
+    {
+      "source_path": "simulator/fixtures/identity-cycle/berserker-technique.json",
+      "source_sha256": "0f0a0719c06040c46d385b11be0cf5c69e890468d655fd985ee489447e5721e9",
+      "path": "fixtures/identity-cycle/berserker-technique.json",
+      "bytes": 1429532,
+      "sha256": "0f0a0719c06040c46d385b11be0cf5c69e890468d655fd985ee489447e5721e9"
+    },
+    {
+      "source_path": "simulator/fixtures/identity-cycle/slayer-predator.json",
+      "source_sha256": "3c3cd14047a35b6c7f5b0ddc351d4a581e3639d8b68b2e14b166ee9fd30a83fb",
+      "path": "fixtures/identity-cycle/slayer-predator.json",
+      "bytes": 1636781,
+      "sha256": "3c3cd14047a35b6c7f5b0ddc351d4a581e3639d8b68b2e14b166ee9fd30a83fb"
+    },
+    {
+      "source_path": "simulator/fixtures/identity-cycle/slayer-punisher.json",
+      "source_sha256": "d2a1c05231e4e3b85ce4bdbb3f1e9c4893874fc021c9ca1f4b0f500dc353d182",
+      "path": "fixtures/identity-cycle/slayer-punisher.json",
+      "bytes": 1545070,
+      "sha256": "d2a1c05231e4e3b85ce4bdbb3f1e9c4893874fc021c9ca1f4b0f500dc353d182"
+    },
+    {
+      "source_path": "simulator/fixtures/identity-cycle/slayer-shared-effect.json",
+      "source_sha256": "70b59f93e4a37d7c6d88ec7b3e274fd58350cad413aa9fd0889159ceccfb7622",
+      "path": "fixtures/identity-cycle/slayer-shared-effect.json",
+      "bytes": 27564,
+      "sha256": "70b59f93e4a37d7c6d88ec7b3e274fd58350cad413aa9fd0889159ceccfb7622"
+    },
+    {
+      "source_path": "simulator/fixtures/identity-cycle/sorceress-igniter.json",
+      "source_sha256": "4e462aed9a2d40c1d8eef4061df70e8b0acf07d94389adc092e1f1cb3be6c29e",
+      "path": "fixtures/identity-cycle/sorceress-igniter.json",
+      "bytes": 2085366,
+      "sha256": "4e462aed9a2d40c1d8eef4061df70e8b0acf07d94389adc092e1f1cb3be6c29e"
+    },
+    {
+      "source_path": "simulator/fixtures/identity-cycle/sorceress-reflux.json",
+      "source_sha256": "fcf6ea07c2ecf9c299b5984119b1dd0c1fbf1ff6ad0ba2608273df2dfcbe1c18",
+      "path": "fixtures/identity-cycle/sorceress-reflux.json",
+      "bytes": 1596354,
+      "sha256": "fcf6ea07c2ecf9c299b5984119b1dd0c1fbf1ff6ad0ba2608273df2dfcbe1c18"
+    },
+    {
+      "source_path": "simulator/fixtures/identity-cycle/sorceress-request.json",
+      "source_sha256": "40b5800683e41a8d103ccf59373a83e60686626d853a4b7ee36e7e3e931e82fc",
+      "path": "fixtures/identity-cycle/sorceress-request.json",
+      "bytes": 182620,
+      "sha256": "40b5800683e41a8d103ccf59373a83e60686626d853a4b7ee36e7e3e931e82fc"
     },
     {
       "source_path": "simulator/fixtures/reaper-moon-reference-request.json",
@@ -169,11 +225,18 @@
       "sha256": "e403f6259a9acd1f3ac2488bed006aa45909177a0ddd9a51c7e70a82b5d6dfb0"
     },
     {
+      "source_path": "simulator/src/builder/identity_cycle.rs",
+      "source_sha256": "58a4f03189219e3e92cce499b4e3ded834d331062fdba701a705248b4f317e68",
+      "path": "src/builder/identity_cycle.rs",
+      "bytes": 14714,
+      "sha256": "58a4f03189219e3e92cce499b4e3ded834d331062fdba701a705248b4f317e68"
+    },
+    {
       "source_path": "simulator/src/builder/mod.rs",
-      "source_sha256": "7a9b500a8b8b8bd59827e6378928a8bafb667a98739d9fe65810d76e5188b8ed",
+      "source_sha256": "afa781fd8af40e9362080bcc39183cf4aa58a039a92b704d15aec3a2ba3f5a70",
       "path": "src/builder/mod.rs",
-      "bytes": 15295,
-      "sha256": "7a9b500a8b8b8bd59827e6378928a8bafb667a98739d9fe65810d76e5188b8ed"
+      "bytes": 15566,
+      "sha256": "afa781fd8af40e9362080bcc39183cf4aa58a039a92b704d15aec3a2ba3f5a70"
     },
     {
       "source_path": "simulator/src/builder/modifier.rs",
@@ -359,17 +422,17 @@
     },
     {
       "source_path": "simulator/src/constants.rs",
-      "source_sha256": "2f34023d6f0bb9302d2d357ba32f9db8da29d5154b9065db4231b8d81cc95c83",
+      "source_sha256": "25442d767c6cfecf915273b5a5caff6bac6a57d37722d57f0d5902fb27de42d6",
       "path": "src/constants.rs",
-      "bytes": 9705,
-      "sha256": "2f34023d6f0bb9302d2d357ba32f9db8da29d5154b9065db4231b8d81cc95c83"
+      "bytes": 9997,
+      "sha256": "25442d767c6cfecf915273b5a5caff6bac6a57d37722d57f0d5902fb27de42d6"
     },
     {
       "source_path": "simulator/src/engine/events.rs",
-      "source_sha256": "d488c9db2d6bc3303d3792e2110e16f478183c6fdc2081c0164a83f1479e18be",
+      "source_sha256": "f769d13bfdc2a459e755321948a1f365c695f6bf83a277a1c14f784f78328ff0",
       "path": "src/engine/events.rs",
-      "bytes": 6798,
-      "sha256": "d488c9db2d6bc3303d3792e2110e16f478183c6fdc2081c0164a83f1479e18be"
+      "bytes": 6876,
+      "sha256": "f769d13bfdc2a459e755321948a1f365c695f6bf83a277a1c14f784f78328ff0"
     },
     {
       "source_path": "simulator/src/engine/mechanics/cooldown.rs",
@@ -408,17 +471,17 @@
     },
     {
       "source_path": "simulator/src/engine/sim.rs",
-      "source_sha256": "68faf99b8f51de5ef68cf5af7d52465a49116d0be61492c26538b8c4200ad781",
+      "source_sha256": "3bbf29d951c3a569862cea6e5863cfd6e802cc337420c947466ea971fab5f48d",
       "path": "src/engine/sim.rs",
-      "bytes": 133718,
-      "sha256": "68faf99b8f51de5ef68cf5af7d52465a49116d0be61492c26538b8c4200ad781"
+      "bytes": 139515,
+      "sha256": "3bbf29d951c3a569862cea6e5863cfd6e802cc337420c947466ea971fab5f48d"
     },
     {
       "source_path": "simulator/src/engine/snapshot.rs",
-      "source_sha256": "8c7faead4f560abd0470cc5535c3223c2bf8797fe7c237b33ed8354d89262a26",
+      "source_sha256": "f54cc7354a0ead9016f840ecd6f06e3d807e367c0a8fbf910c13280bda250a76",
       "path": "src/engine/snapshot.rs",
-      "bytes": 41732,
-      "sha256": "8c7faead4f560abd0470cc5535c3223c2bf8797fe7c237b33ed8354d89262a26"
+      "bytes": 42204,
+      "sha256": "f54cc7354a0ead9016f840ecd6f06e3d807e367c0a8fbf910c13280bda250a76"
     },
     {
       "source_path": "simulator/src/engine/state/actor.rs",
@@ -449,11 +512,18 @@
       "sha256": "e584339ef5a6fc9f8b324c4cc3bb2cfdb30b789ab058bfc6cbc36d3dcd5956a8"
     },
     {
+      "source_path": "simulator/src/engine/state/class/identity_cycle.rs",
+      "source_sha256": "7cc45db99656d1b1e63ce9259ea24db9d39af1dc8dcc94cc9ac956c822a4b9b8",
+      "path": "src/engine/state/class/identity_cycle.rs",
+      "bytes": 15943,
+      "sha256": "7cc45db99656d1b1e63ce9259ea24db9d39af1dc8dcc94cc9ac956c822a4b9b8"
+    },
+    {
       "source_path": "simulator/src/engine/state/class/mod.rs",
-      "source_sha256": "4ed2afa6abf15ed9bfb3cdb880ad6c71c2a26cf20492aeadc80da3e4eff9deed",
+      "source_sha256": "306cde072c8b3896f8f0e90a5e84a54adbecc4168448a22401aeef4df9ca0426",
       "path": "src/engine/state/class/mod.rs",
-      "bytes": 1781,
-      "sha256": "4ed2afa6abf15ed9bfb3cdb880ad6c71c2a26cf20492aeadc80da3e4eff9deed"
+      "bytes": 1983,
+      "sha256": "306cde072c8b3896f8f0e90a5e84a54adbecc4168448a22401aeef4df9ca0426"
     },
     {
       "source_path": "simulator/src/engine/state/class/reaper.rs",
@@ -491,18 +561,25 @@
       "sha256": "5af2b963ad8481f3db4161f6950b8f8034a39540e5664d0936ee1e70ad0d35b5"
     },
     {
+      "source_path": "simulator/src/identity_cycle_tests.rs",
+      "source_sha256": "af32cf5794ba84e29dff68d3b303e88697b91a53db238984e614162ddc6476d4",
+      "path": "src/identity_cycle_tests.rs",
+      "bytes": 4744,
+      "sha256": "af32cf5794ba84e29dff68d3b303e88697b91a53db238984e614162ddc6476d4"
+    },
+    {
       "source_path": "simulator/src/lib.rs",
-      "source_sha256": "64f7b5784d079b8a260d2d535195fdde4afaa07723a209af1d881398f992626d",
+      "source_sha256": "2f270af11c66ebc3d863664e77fd7ec1c766a84832419b55c936ed9dd32febce",
       "path": "src/lib.rs",
-      "bytes": 354268,
-      "sha256": "3b7a56b0154994a6e19cd1fc068bde6a24220465f922c10f653d1d8855a20112"
+      "bytes": 354756,
+      "sha256": "e1ca9aaa7794a7499a05eac0e6b3ebc88c27c65115a086a843f390cefc5212bf"
     },
     {
       "source_path": "simulator/src/profile/actor.rs",
-      "source_sha256": "38d5f78fd91b8c529b5eba9f7eb7e04f04d7e0674fdbcd3ac9b2fc32342ab8fc",
+      "source_sha256": "88aef464896636bd8361f2dca178cf6c668f6d214c7c5290fba892f259cf9c20",
       "path": "src/profile/actor.rs",
-      "bytes": 2812,
-      "sha256": "38d5f78fd91b8c529b5eba9f7eb7e04f04d7e0674fdbcd3ac9b2fc32342ab8fc"
+      "bytes": 3047,
+      "sha256": "88aef464896636bd8361f2dca178cf6c668f6d214c7c5290fba892f259cf9c20"
     },
     {
       "source_path": "simulator/src/profile/apl.rs",
@@ -512,11 +589,18 @@
       "sha256": "2b3a3d3a543b43abe1486ab890d948503086f7828d8a0c21bc5244dbabf341a1"
     },
     {
+      "source_path": "simulator/src/profile/identity_cycle.rs",
+      "source_sha256": "f4b5b737079f496a8fc81403dc3aea147e029c1f973b157711a1b63bfc395dd8",
+      "path": "src/profile/identity_cycle.rs",
+      "bytes": 2131,
+      "sha256": "f4b5b737079f496a8fc81403dc3aea147e029c1f973b157711a1b63bfc395dd8"
+    },
+    {
       "source_path": "simulator/src/profile/mod.rs",
-      "source_sha256": "393b98caa139cc7d80edd5d1508e911493215ead18cb0830a1ed6b9bd0f41a53",
+      "source_sha256": "47267282e7c60b5b0f1d0e592a272694ee07fd74b39c254234130cbb28ff95dd",
       "path": "src/profile/mod.rs",
-      "bytes": 508,
-      "sha256": "393b98caa139cc7d80edd5d1508e911493215ead18cb0830a1ed6b9bd0f41a53"
+      "bytes": 532,
+      "sha256": "47267282e7c60b5b0f1d0e592a272694ee07fd74b39c254234130cbb28ff95dd"
     },
     {
       "source_path": "simulator/src/profile/reaper.rs",
@@ -555,10 +639,10 @@
     },
     {
       "source_path": "simulator/src/profile_transfer.rs",
-      "source_sha256": "db5358197b28bc91b1377de2664b1b33ad88eb34e04f54c2a47aa03d2cafda4c",
+      "source_sha256": "78653f996ffb1cb439fdcb9b36db57533f6fd09cc7a75877f5900bf6ef43e9fc",
       "path": "src/profile_transfer.rs",
-      "bytes": 3867,
-      "sha256": "db5358197b28bc91b1377de2664b1b33ad88eb34e04f54c2a47aa03d2cafda4c"
+      "bytes": 4669,
+      "sha256": "78653f996ffb1cb439fdcb9b36db57533f6fd09cc7a75877f5900bf6ef43e9fc"
     },
     {
       "source_path": "simulator/src/reaper_tests.rs",

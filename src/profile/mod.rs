@@ -5,6 +5,7 @@ pub mod stat;
 pub mod reaper;
 pub mod valkyrie;
 pub mod valkyrie_cores;
+pub mod identity_cycle;
 
 pub use actor::CharacterProfiles;
 pub use apl::{AplAction, AplCondition, CardAplAction, CompareOperator};

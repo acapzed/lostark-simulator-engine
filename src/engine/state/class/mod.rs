@@ -4,6 +4,7 @@ pub mod slayer;
 pub mod reaper;
 pub mod valkyrie;
 pub mod sorceress;
+pub mod identity_cycle;
 
 use crate::engine::rng::Rng;
 
@@ -29,6 +30,8 @@ pub trait ClassState: std::fmt::Debug {
 
     fn as_valkyrie(&self) -> Option<&valkyrie::ValkyrieState> { None }
     fn as_valkyrie_mut(&mut self) -> Option<&mut valkyrie::ValkyrieState> { None }
+    fn as_identity_cycle(&self)->Option<&identity_cycle::IdentityCycleState>{None}
+    fn as_identity_cycle_mut(&mut self)->Option<&mut identity_cycle::IdentityCycleState>{None}
 
     /// 카드 뽑기. 기본 no-op — 아르카나만 오버라이드.
     fn draw_card(&mut self, _rng: &mut Rng) {}

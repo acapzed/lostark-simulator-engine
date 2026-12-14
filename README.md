@@ -16,7 +16,7 @@ The event-driven Rust and WebAssembly combat engine for [Lost Ark Simulator](htt
 - **Output:** Aggregate results or a trace of a single simulation run
 - **Runtime:** WebAssembly in the application; native Rust for library tests
 
-This public repository is a standalone snapshot of the application engine at source commit `66f86bf051bd008093e26384360a1f6d634482ea`, exported on November 1, 2026. The project is preserving its current implementation; new feature development and game-data research are on hold. A class module's presence does not imply complete game-data coverage or validated support for every build.
+This public repository is a standalone snapshot of the application engine at source commit `5d61e250724a0cbf1bc7ccaa3fbce25482dd6a34` (November 6, 2026). It includes automatic identity cycles for Berserker, Slayer, and Sorceress, with representative test fixtures. The project is preserving its current implementation; new feature development and game-data research are on hold. A class module's presence does not imply complete game-data coverage or validated support for every build.
 
 `fixtures/` contains prepared requests, presets, and one source-audit fixture. `skill-data/` contains the selected input files referenced by Rust compile-time includes. This is not a complete game-data export. Building or testing this repository requires neither the private application nor the private research repository. Existing GPL-3.0-only licensing is retained.
 
@@ -30,7 +30,7 @@ cargo test --locked --lib
 python tools/sync-from-app.py --check
 ```
 
-This snapshot has passed 496 native library tests and a WASM-target check. CI runs the snapshot fingerprint check, native checks and tests, and the WASM-target check on pushes and pull requests. Native tests and target checks do not replace browser shared-memory runtime verification.
+The previous snapshot passed 496 native library tests and a WASM-target check. For every snapshot, CI runs the snapshot fingerprint check, native checks and tests, and the WASM-target check on pushes and pull requests. Native tests and target checks do not replace browser shared-memory runtime verification.
 
 To check the WASM target locally:
 

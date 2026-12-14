@@ -5,6 +5,7 @@ use crate::profile::{RuntimeDamageSpec, TriggerEffect};
 /// 시뮬레이션 이벤트 payload
 #[derive(Debug)]
 pub enum EventData {
+    IdentityTick,
     ReaperIncomingDamage { damage: f64 },
     SkillEnd { skill_id: u32, cast_id: u32 },
     ReaperExpire,
@@ -15,6 +16,7 @@ pub enum EventData {
         skill_id: u32,
         cast_id: u32,
         hit_index: usize,
+        identity_hit:Option<Box<crate::profile::SkillHit>>,
         snap: CastSnapshot,
     },
     /// 버프 만료.

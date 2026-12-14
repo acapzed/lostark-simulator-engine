@@ -7,11 +7,15 @@ mod profile;
 mod profile_transfer;
 #[cfg(test)]
 mod reaper_tests;
+#[cfg(test)]
+mod identity_cycle_tests;
 
 use profile::CharacterProfiles;
 
 #[wasm_bindgen]
 pub fn supports_absolute_identity_gain() -> bool { true }
+#[wasm_bindgen]
+pub fn supports_automatic_identity() -> bool { true }
 
 #[wasm_bindgen(start)]
 pub fn start() {
@@ -112,6 +116,7 @@ fn trace_payload(profiles: &CharacterProfiles, seed: u32, duration_ms: u32) -> s
     });
     if !trace.incoming_damage_events.is_empty() {payload["incomingDamageEvents"]=serde_json::json!(trace.incoming_damage_events);}
     if profiles.valkyrie_identity.is_some() {payload["valkyrieEvents"]=serde_json::json!(trace.valkyrie_events);}
+    if profiles.identity_cycle.is_some(){payload["identityEvents"]=serde_json::json!(trace.identity_events);}
     if let Some(model)=profiles.buff_metadata.get("slayer_snapshot:model") {
         if let Ok(metadata)=serde_json::from_str::<serde_json::Value>(&model.source) {payload["executionModel"]=metadata;}
     }
@@ -121,6 +126,7 @@ fn trace_payload(profiles: &CharacterProfiles, seed: u32, duration_ms: u32) -> s
     if let Some(model)=profiles.buff_metadata.get("sorceress_snapshot:model") {
         if let Ok(metadata)=serde_json::from_str::<serde_json::Value>(&model.source) {payload["executionModel"]=metadata;}
     }
+    if let Some(model)=profiles.buff_metadata.get("identity_cycle:model"){if let Ok(metadata)=serde_json::from_str::<serde_json::Value>(&model.source){payload["executionModel"]=metadata;}}
     payload
 }
 
@@ -5377,6 +5383,8 @@ mod tests {
             }],
         };
         let profiles = CharacterProfiles {
+            identity_cycle:None,
+            identity_trigger_slots:Vec::new(),
             reaper_incoming_damage: vec![],
             name: "runtime_damage_test".to_string(),
             class_name: "아르카나".to_string(),

@@ -7,10 +7,12 @@ use serde::{Deserialize, Serialize};
 struct Envelope<T> {
     version: u32,
     stat_sums: [f64; 18],
+    #[serde(default,skip_serializing_if="Vec::is_empty")]
+    phase_stat_sums:Vec<[f64;18]>,
     profile: T,
 }
 
-pub fn encode(profile: &CharacterProfiles) -> Result<String, String> {
+fn sums(profile:&CharacterProfiles)->[f64;18]{
     use StatField::*;
     let fields = [WeaponAttackPower, CritRate, CritDmg, OnCritDamageTaken,
         AttackPowerMul, AdditionalDamage, EvolutionDamage, DamageIncrease,
@@ -19,7 +21,12 @@ pub fn encode(profile: &CharacterProfiles) -> Result<String, String> {
         TargetDefenseReduction, TypeDamage, ElementalDamage];
     let mut sums = [0.0; 18];
     for field in fields { sums[field as usize] = profile.stat.sum(field); }
-    serde_json::to_string(&Envelope { version: 1, stat_sums: sums, profile }).map_err(|e| e.to_string())
+    sums
+}
+
+pub fn encode(profile: &CharacterProfiles) -> Result<String, String> {
+    let phase_stat_sums=profile.identity_cycle.as_ref().map(|c|c.phases.iter().map(sums).collect()).unwrap_or_default();
+    serde_json::to_string(&Envelope { version: 1, stat_sums: sums(profile),phase_stat_sums, profile }).map_err(|e| e.to_string())
 }
 
 pub fn decode(json: &str) -> Result<CharacterProfiles, String> {
@@ -29,6 +36,10 @@ pub fn decode(json: &str) -> Result<CharacterProfiles, String> {
     }
     if payload.stat_sums.iter().any(|v| !v.is_finite()) { return Err("프로필 능력치 합산값이 올바르지 않습니다.".into()); }
     payload.profile.stat.compiled_sums = Some(payload.stat_sums);
+    if let Some(cycle)=&mut payload.profile.identity_cycle{
+        if payload.phase_stat_sums.len()!=cycle.phases.len()||payload.phase_stat_sums.iter().flatten().any(|n|!n.is_finite()){return Err("자동 아이덴티티 단계 능력치 전송 오류".into());}
+        for (phase,sums)in cycle.phases.iter_mut().zip(payload.phase_stat_sums){phase.stat.compiled_sums=Some(sums);}
+    }else if !payload.phase_stat_sums.is_empty(){return Err("단계 없는 프로필의 추가 능력치 전송".into());}
     Ok(payload.profile)
 }
 

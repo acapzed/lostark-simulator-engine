@@ -7,6 +7,7 @@ mod valkyrie_build;
 pub(crate) mod slayer_snapshot;
 pub(crate) mod berserker_snapshot;
 pub(crate) mod sorceress_snapshot;
+pub(crate) mod identity_cycle;
 mod class;
 mod dto;
 pub mod skill;
@@ -57,6 +58,8 @@ pub use stat::StatBuilder;
 ///   skill::apply_triggers()  → 런타임 조건부 GlobalTrigger 수집
 /// ```
 pub fn build_raid(json: &str) -> Result<CharacterProfiles, String> {
+    let value:serde_json::Value=serde_json::from_str(json).map_err(|e|e.to_string())?;
+    if value.get("identityCycle").is_some(){return identity_cycle::build(json);}
     // Public executions always use the fixed raid target. Ignore legacy overrides.
     let mut input: serde_json::Value =
         serde_json::from_str(json).map_err(|e| format!("입력 파싱 실패: {e}"))?;
@@ -256,6 +259,8 @@ fn build_inner(json: &str, slayer_snapshot: bool) -> Result<CharacterProfiles, S
     }
 
     Ok(CharacterProfiles {
+        identity_cycle:None,
+        identity_trigger_slots:Vec::new(),
         reaper_incoming_damage: req.reaper_incoming_damage.clone(),
         name: req.character.name.clone(),
         class_name: req.character.class_name.clone(),

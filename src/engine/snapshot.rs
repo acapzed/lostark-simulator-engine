@@ -488,8 +488,10 @@ pub fn capture(
         damage_factors.push(DamageFactorTrace {name:"sourceDamage".into(),value:skill.source_damage_multiplier,operation:"multiplier".into(),
             sources:vec![DamageSourceTrace {source:format!("skill:source:{}",skill.skill_id),value:skill.source_damage_multiplier,stacks:None}]});
     }
+    let identity_multiplier=state.class_state.as_identity_cycle().map_or(1.,|c|c.damage_multiplier());
+    if include_source_breakdown&&identity_multiplier!=1.{damage_factors.push(DamageFactorTrace{name:"identityCycle".into(),value:identity_multiplier,operation:"multiplier".into(),sources:vec![DamageSourceTrace{source:"identity:live_passive_stacks".into(),value:identity_multiplier,stacks:state.class_state.as_identity_cycle().map(|c|c.stacks)}]});}
     let mut snapshot = CastSnapshot {
-        source_damage_multiplier: skill.source_damage_multiplier,
+        source_damage_multiplier: skill.source_damage_multiplier*identity_multiplier,
         forced_back_attack: false,
         cast_buff_crit_rate_bonus,
         reaper_boost: None,
