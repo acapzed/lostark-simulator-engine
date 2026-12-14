@@ -165,6 +165,7 @@ fn simulate_one_from_state(
         .collect();
 
     let mut result: SimResult = SimResult::default();
+    record_identity_state(&state,trace,0);
     sync_reaper(&mut state, &mut queue, trace, "initial", 0, "", 0);
     sync_valkyrie(&mut state);
     record_valkyrie_state(&state, trace, "initial", 0, 0);
@@ -182,6 +183,15 @@ fn simulate_one_from_state(
             break;
         }
         state.current_time = time_ms;
+        let cycle_before=state.class_state.as_identity_cycle().map(|c|c.phase);
+        if let Some(cycle)=state.class_state.as_identity_cycle_mut(){
+            if matches!(&data,EventData::IdentityTick)&&cycle.scheduled_deadline==Some(time_ms){cycle.scheduled_deadline=None;}
+            cycle.advance(time_ms).expect("validated identity clock");
+        }
+        if let Some(before)=cycle_before{identity_transition(profiles,&mut state,&mut queue,&mut rng,time_ms,before);}
+        if cycle_before.is_some_and(|before|state.class_state.as_identity_cycle().is_some_and(|c|c.phase!=before)){record_identity_state(&state,trace,time_ms);}
+        sync_identity_deadline(&mut state,&mut queue);
+        let profiles=profiles.identity_cycle.as_ref().map(|cycle|&cycle.phases[state.class_state.as_identity_cycle().unwrap().phase]).unwrap_or(profiles);
         if state.class_state.as_reaper_mut().is_some_and(|reaper| reaper.advance(time_ms)) {
             sync_reaper(&mut state, &mut queue, trace, "expire", 0, "", time_ms);
         }
@@ -199,6 +209,7 @@ fn simulate_one_from_state(
         );
 
         match data {
+            EventData::IdentityTick => {},
             EventData::ReaperIncomingDamage {damage} => {
                 let before=state.hp;
                 state.hp=(state.hp-damage*(1.-reactive_reduction)).max(0.);
@@ -254,6 +265,7 @@ fn simulate_one_from_state(
                     }
                 }
                 if let Some(id) = cast_skill_id {
+                    record_identity_state(&state,trace,time_ms);
                     record_reaper_state(&state, trace, "cast", reaper_game_id(&profiles.skills[skill_index[&id]]), "", time_ms);
                     record_valkyrie_state(&state, trace, "cast", reaper_game_id(&profiles.skills[skill_index[&id]]), time_ms);
                 }
@@ -262,6 +274,7 @@ fn simulate_one_from_state(
                 skill_id,
                 cast_id,
                 hit_index,
+                identity_hit,
                 snap,
             } => {
                 if let Some(&idx) = skill_index.get(&skill_id) {
@@ -270,6 +283,7 @@ fn simulate_one_from_state(
                         &profiles.skills[idx],
                         cast_id,
                         hit_index,
+                        identity_hit.as_deref(),
                         &snap,
                         &mut state,
                         &mut queue,
@@ -368,6 +382,7 @@ fn simulate_one_from_state(
                     } else {
                         damage::calculate_runtime_damage(dot_hit, &snap, &mut rng)
                     };
+                    identity_landed_hit(&mut state,&mut queue,trace,"",time_ms);
                     record_hit_result(&mut result, skill_id, hit_result, dot_hit.destruction);
                 }
 
@@ -415,6 +430,7 @@ fn simulate_one_from_state(
                 }
             }
             EventData::SkillEnd {skill_id,cast_id} => {
+                if let Some(&idx)=skill_index.get(&skill_id){let before=state.class_state.as_identity_cycle().map(|c|c.phase);if let Some(c)=state.class_state.as_identity_cycle_mut(){let game=reaper_game_id(&profiles.skills[idx]);if c.rules.rush_chain.contains(&game){c.rush_ready_at=time_ms;}c.end_after_skill(game);}if let Some(before)=before{identity_transition(profiles,state,&mut queue,&mut rng,time_ms,before);}sync_identity_deadline(state,&mut queue);}
                 let landed=state.cast_landings.remove(&cast_id).unwrap_or(false);
                 if landed {
                     if let Some(&idx)=skill_index.get(&skill_id) {
@@ -760,6 +776,10 @@ fn on_action_check(
 
         // 자원 소모
         snap.paid_mp = pay_resource(skill, state, rng, current_phase);
+        let cycle_before=state.class_state.as_identity_cycle().map(|c|c.phase);
+        if let Some(cycle)=state.class_state.as_identity_cycle_mut(){cycle.cast(game_id);}
+        if let Some(before)=cycle_before{identity_transition(profiles,state,queue,rng,time_ms,before);}
+        sync_identity_deadline(state,queue);
 
         // 스킬 단위 자원 획득
         for (res, &amount) in &skill.resource_gains {
@@ -770,6 +790,8 @@ fn on_action_check(
         let charge_recovery_ms = if cooldown::consume(skill, state, time_ms, snap.actual_cooldown_ms) > 0 {
             snap.actual_charge_recovery_ms
         } else { 0 };
+        if let Some(c)=state.class_state.as_identity_cycle_mut(){if c.rules.rush_chain.contains(&game_id){c.rush_ready_at=time_ms+snap.actual_cast_time_ms as u64;let ready=time_ms+snap.actual_cooldown_ms as u64;for id in &c.rules.rush_runtime_ids{state.skill_cooldowns.insert(*id,ready);}}}
+        if let Some(c)=state.class_state.as_identity_cycle(){if c.active()&&profiles.skills[idx].slot==SkillSlot::Normal&&!c.rules.rush_chain.contains(&game_id)&&c.rules.rush_cooldown_reduction_ms>0{let ids=c.rules.rush_runtime_ids.clone();let amount=c.rules.rush_cooldown_reduction_ms;for id in ids{change_remaining_cooldown(state,queue,id,time_ms,|remaining|remaining.saturating_sub(amount));}}}
         // Valkyrie's regular and super awakening share source CooltimeGroup48520.
         if state.class_state.as_valkyrie().is_some() && matches!(game_id,48520|48540) {
             for other in profiles.skills.iter().filter(|s|matches!(reaper_game_id(s),48520|48540)) {
@@ -821,7 +843,7 @@ fn on_action_check(
         result.cast_count += 1;
         let cast_id = result.cast_count;
         result.skill_stats.entry(skill_id).or_default().count += 1;
-        if !skill.on_end_if_hit.is_empty() {
+        if !skill.on_end_if_hit.is_empty()||state.class_state.as_identity_cycle().is_some_and(|c|c.rules.rush_chain.contains(&game_id)) {
             state.cast_landings.insert(cast_id,false);
             queue.push(Event {time_ms:time_ms+cast_time,priority:priority::SKILL_END,data:EventData::SkillEnd {skill_id,cast_id}});
         }
@@ -850,6 +872,7 @@ fn on_action_check(
                     skill_id,
                     cast_id,
                     hit_index,
+                    identity_hit:state.class_state.as_identity_cycle().map(|_|Box::new(hit.clone())),
                     snap: snap.clone(),
                 },
             });
@@ -1093,6 +1116,7 @@ fn on_skill_hit(
     skill: &SkillProfile,
     cast_id: u32,
     hit_index: usize,
+    identity_hit:Option<&crate::profile::SkillHit>,
     snap: &CastSnapshot,
     state: &mut ActorState,
     queue: &mut EventQueue,
@@ -1102,7 +1126,7 @@ fn on_skill_hit(
     trace: &mut Option<TraceData>,
 ) {
     let skill = if snap.forced_back_attack { skill.back_attack_variant.as_deref().unwrap_or(skill) } else { skill };
-    let Some(hit) = skill.hits.get(hit_index) else {
+    let Some(hit) = identity_hit.map(|cast|skill.hits.iter().find(|live|live.hit_id==cast.hit_id&&live.effect_id==cast.effect_id).unwrap_or(cast)).or_else(||skill.hits.get(hit_index)) else {
         return;
     };
     let game_id = reaper_game_id(skill);
@@ -1167,6 +1191,8 @@ fn on_skill_hit(
     if hit_result.is_crit {
         entry.crit_count += 1;
     }
+    identity_landed_hit(state,queue,trace,&hit.hit_id,time_ms);
+    record_identity_state(state,trace,time_ms);
 
     if let Some(reaper) = state.class_state.as_reaper_mut() {
         let before = (reaper.dark, reaper.heat);
@@ -1678,6 +1704,7 @@ fn arcana_stance_selection(
 
 fn is_castable(skill: &SkillProfile, state: &ActorState, time_ms: u64) -> bool {
     cooldown::is_available(skill, state, time_ms) && can_pay_resource(skill, state, time_ms)
+        && state.class_state.as_identity_cycle().is_none_or(|cycle|cycle.can_cast(reaper_game_id(skill)))
         && state.class_state.as_reaper().is_none_or(|reaper| reaper.can_cast(reaper_game_id(skill)))
         && state.class_state.as_valkyrie().is_none_or(|valkyrie| valkyrie.can_cast(reaper_game_id(skill)) && valkyrie.action_allows(reaper_game_id(skill),time_ms))
 }
@@ -1849,6 +1876,7 @@ fn skill_cooldown_remaining_ms(
 
 fn create_actor_state(profiles: &CharacterProfiles) -> ActorState {
     let max_mp = if profiles.max_mp > 0.0 { profiles.max_mp } else { 100.0 };
+    if let Some(cycle)=&profiles.identity_cycle{return ActorState::new(profiles.max_hp,Box::new(crate::engine::state::class::identity_cycle::IdentityCycleState::new(cycle.rules.clone(),max_mp).expect("validated identity cycle")));}
     let class_state: Box<dyn ClassState> = match profiles.class_name.as_str() {
         "아르카나" => Box::new(ArcanaState::new(
             max_mp,
@@ -1870,6 +1898,35 @@ fn create_actor_state(profiles: &CharacterProfiles) -> ActorState {
         other => panic!("지원하지 않는 직업 상태: {other}"),
     };
     ActorState::new(profiles.max_hp, class_state)
+}
+
+fn sync_identity_deadline(state:&mut ActorState,queue:&mut EventQueue){
+    if let Some(cycle)=state.class_state.as_identity_cycle_mut(){
+        if let Some(deadline)=cycle.next_deadline(){if cycle.scheduled_deadline!=Some(deadline){cycle.scheduled_deadline=Some(deadline);queue.push(Event{time_ms:deadline,priority:priority::SCHEDULED_TRIGGER,data:EventData::IdentityTick});}}
+        else{cycle.scheduled_deadline=None;}
+    }
+}
+
+fn record_identity_state(state:&ActorState,trace:&mut Option<TraceData>,time:u64){
+    if let (Some(c),Some(t))=(state.class_state.as_identity_cycle(),trace.as_mut()){t.identity_events.push(crate::constants::IdentityStateTrace{time:time as f64/1000.,phase:c.phase,gauge:c.gauge,fatigue:c.fatigue,stacks:c.stacks});}
+}
+
+fn identity_landed_hit(state:&mut ActorState,queue:&mut EventQueue,trace:&mut Option<TraceData>,hit:&str,time:u64){
+    if let Some(c)=state.class_state.as_identity_cycle_mut(){let name=c.rules.gauge_name.clone();let gained=c.landed_hit(hit);if gained>0.{if let Some(t)=trace.as_mut(){if let Some(event)=t.damage_events.last_mut(){event.resource_gains.push(ResourceGainTrace{resource:name,amount:gained});}}}if c.phase==c.rules.normal_phase&&c.gauge>=c.rules.gauge_max{queue.schedule_action_check(time);}}
+    sync_identity_deadline(state,queue);
+}
+
+fn identity_transition(profiles:&CharacterProfiles,state:&mut ActorState,queue:&mut EventQueue,rng:&mut Rng,time:u64,before:usize){
+    let Some(cycle)=state.class_state.as_identity_cycle()else{return;};
+    if before==cycle.phase{return;}
+    let was_active=before!=cycle.rules.normal_phase&&before!=cycle.rules.exhaustion_phase;
+    let active=cycle.active();
+    let effects=if !was_active&&active{cycle.rules.entry_effects.clone()}else if was_active&&!active{cycle.rules.exit_effects.clone()}else{Vec::new()};
+    let reduction=if !was_active&&active{cycle.rules.released_cooldown_reduction}else{0.};
+    let reset=cycle.rules.cooldown_reset_skill_ids.clone();
+    if reduction>0.{for skill in &profiles.skills{if reset.contains(&reaper_game_id(skill)){reduce_skill_cooldown(state,queue,skill.skill_id,reduction,time);}}}
+    for effect in effects{apply_trigger_effect(&effect,0,state,queue,rng,time);}
+    queue.schedule_action_check(time);
 }
 
 fn reaper_game_id(skill: &SkillProfile) -> u32 {
@@ -1992,6 +2049,7 @@ fn fire_global_triggers(
             continue;
         }
 
+        let idx=profiles.identity_trigger_slots.get(idx).copied().unwrap_or(idx);
         // 트리거 쿨타임 체크
         if let Some(cd_ms) = trigger.cooldown_ms {
             if state

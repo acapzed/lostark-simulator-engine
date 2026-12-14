@@ -200,6 +200,8 @@ pub struct DamageSourceTrace {
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct TraceData {
+    #[serde(default,skip_serializing_if="Vec::is_empty")]
+    pub identity_events:Vec<IdentityStateTrace>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub incoming_damage_events: Vec<IncomingDamageTrace>,
     pub casts: Vec<CastEvent>,
@@ -210,6 +212,10 @@ pub struct TraceData {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub valkyrie_events: Vec<ValkyrieStateTrace>,
 }
+
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(rename_all="camelCase")]
+pub struct IdentityStateTrace {pub time:f64,pub phase:usize,pub gauge:f64,pub fatigue:u32,pub stacks:u32}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

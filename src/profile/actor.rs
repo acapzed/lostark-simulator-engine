@@ -25,6 +25,10 @@ pub struct ArcanaCardPoolEntry {
 /// 모든 수치는 build 완료 시점에 SkillProfile / StatProfile 안으로 구워진다.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CharacterProfiles {
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub identity_cycle:Option<Box<super::identity_cycle::IdentityCycle>>,
+    #[serde(default,skip_serializing_if="Vec::is_empty")]
+    pub identity_trigger_slots:Vec<usize>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub reaper_incoming_damage: Vec<crate::profile::reaper::ReaperIncomingDamage>,
     pub name: String,
